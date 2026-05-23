@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+
+    <link href="layui/css/layui.css" rel="stylesheet">
+</head>
+<body>
+
+<div style="padding: 20px" id="app">
+
+    <form class="layui-form" action="">
+        <div class="layui-form-item">
+                <input type="text" v-model="uname" required  lay-verify="required" placeholder="请输入用户名" autocomplete="off" class="layui-input">
+        </div>
+
+        <div class="layui-form-item">
+            <input type="text" v-model="email" required  lay-verify="required" placeholder="请输入邮箱" autocomplete="off" class="layui-input">
+        </div>
+
+        <div class="layui-form-item" style="display: flex">
+            <input type="text" v-model="yzm" required  lay-verify="required" placeholder="请输入验证码" autocomplete="off" class="layui-input">
+            <a href="javascript:;" class="layui-btn  layui-btn-primary" @click="sendyzm()">发送验证码</a>
+
+        </div>
+
+        <div class="layui-form-item">
+                <a class="layui-btn" lay-submit lay-filter="formDemo" @click="add()">立即提交</a>
+        </div>
+
+
+    </form>
+
+</div>
+
+
+<script type="text/javascript" src="axios/vue.js"></script>
+<script type="text/javascript" src="axios/axios.min.js"></script>
+<script type="text/javascript" src="axios/qs.js"></script>
+<script type="text/javascript" src="layer/jquery-2.0.3.min.js"></script>
+<script type="text/javascript" src="layer/layer.js"></script>
+<script type="text/javascript" src="axios/getUrlParams.js"></script>
+<script type="text/javascript">
+    var qs = Qs
+    var vm = new Vue({
+        el:"#app",
+        data:{
+            uname:"",
+            email:"",
+            yzm:"",
+        },
+        methods:{
+            add(){
+                if(this.uname==""){
+                    layer.msg("请输入用户名！",{icon:5})
+                    return false
+                }
+                if(this.email==""){
+                    layer.msg("请输入email！",{icon:5})
+                    return false
+                }
+                if(this.yzm==""){
+                    layer.msg("请输入验证码！",{icon:5})
+                    return false
+                }
+
+                axios.post('findupass',qs.stringify({
+                    uname:this.uname,
+                    email:this.email,
+                    yzm:this.yzm,
+                })).then(response =>{
+                    var index = parent.layer.getFrameIndex(window.name);
+                    if(response.data.data ==400){
+                        layer.msg("验证码输入错误",{icon:5})
+                    }else if(response.data.data ==300){
+                        layer.msg("用户信息输入错误",{icon:5})
+                    }else{
+                        layer.msg("密码已发至邮箱",{icon:6},function(){
+                            parent.layer.close(index);
+                        })
+                    }
+                }).catch(error =>{
+                    console.log(error)
+                })
+            },
+            sendyzm(){
+                if(!/^[1-9]\d{7,10}@qq\.com$/.test(this.email)){
+                    layer.msg("请输入正确的QQ邮箱！",{icon:5})
+                    return false
+                }
+                $.ajax({
+                    url:"sendupassyzm",
+                    type:"post",
+                    data:{
+                        email:this.email,
+                    },
+                    success:function(res){
+                    }
+                })
+            },
+
+        }
+    })
+</script>
+</body>
+</html>
